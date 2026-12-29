@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1326" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>跨年夜史记 · 2024→2025 像素物语</title>
+  <link rel="stylesheet" href="css/style.css?v=6" />
+</head>
+<body>
+  <div id="app-shell">
+    <div class="desktop-hint desktop-only">
+      <div class="hint-title">📱 跨年夜史记 · 像素手机网页游戏</div>
+      <p>建议竖屏游玩 · 支持触屏 / 鼠标点击 / 键盘方向键与空格</p>
+      <p class="hint-sub">完整改编自《跨年夜史记》原文（2024.12.31 → 2025.01.01 · 11人全员·五重视角·六大章节）</p>
+    </div>
+
+    <div id="game-frame">
+      <!-- TOP STATUS HUD -->
+      <header id="hud" class="hidden">
+        <div class="hud-left">
+          <button id="btn-chapters" class="px-btn sm" title="章节选择">☰ 章节</button>
+          <div class="hud-meta">
+            <span id="hud-time" class="hud-time">18:10</span>
+            <span id="hud-loc" class="hud-loc">双桥地铁</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <button id="btn-codex" class="px-btn sm accent" title="人物关系图鉴">
+            👥 <span id="hud-party">2/11</span>
+          </button>
+          <button id="btn-album" class="px-btn sm" title="史记拍立得">
+            📷 <span id="hud-photos">0</span>
+          </button>
+          <button id="btn-audio" class="px-btn sm icon-only" title="音效开关">🔊</button>
+        </div>
+      </header>
+
+      <!-- YC Color / Mood Meter -->
+      <div id="mood-bar-wrap" class="hidden">
+        <div class="mood-label">
+          <span>🧚 杨宸魔法色彩值</span>
+          <span id="mood-val">10%</span>
+        </div>
+        <div class="mood-track">
+          <div id="mood-fill" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- POV Banner -->
+      <div id="pov-banner" class="hidden">
+        <span id="pov-icon">🎬</span>
+        <span id="pov-text">主视角 · 王雨乔</span>
+      </div>
+
+      <!-- MAIN PIXEL STAGE (300 x 360 crisp pixel grid) -->
+      <main id="stage-container">
+        <canvas id="game-canvas" width="300" height="360"></canvas>
+        <!-- Crisp DOM Nameplates + Comic Speech Bubbles Layer -->
+        <div id="nameplates-layer"></div>
+        <div id="bubbles-layer"></div>
+
+        <!-- Stage Interactive Controls: Explore Hint + M2 Camera Shutter -->
+        <div id="stage-tip" class="hidden">👆 点画面里的人物、✦彩蛋或夜空试试！</div>
+        <button id="btn-shutter" class="shutter-btn hidden" title="用M2微单抓拍当前画面">📷 M2</button>
+        <div id="camera-flash" class="hidden"></div>
+
+        <!-- Cinematic Chapter Title Card -->
+        <div id="chapter-card" class="hidden">
+          <div id="cc-num" class="cc-num">ACT I · 18:45</div>
+          <div id="cc-title" class="cc-title">2°C 跨园狂奔 × 拯救灰姑娘</div>
+          <div id="cc-sub" class="cc-sub">在一个2°C的北京傍晚，你有没有为了谁拼过命？</div>
+        </div>
+
+        <!-- TITLE SCREEN -->
+        <section id="screen-title" class="overlay-screen">
+          <canvas id="title-canvas" width="300" height="440"></canvas>
+          <div class="title-ui">
+            <div class="title-badge">2024.12.31 → 2025.01.01 · BEIJING 2°C</div>
+            <h1 class="pixel-title">跨年夜史记</h1>
+            <p class="pixel-subtitle">扮演「王雨乔」· 亲历鸟倍大北京跨年夜</p>
+            <div class="title-buttons">
+              <button id="btn-start" class="px-btn primary lg">▶ 开始跨年夜</button>
+              <button id="btn-continue" class="px-btn secondary lg hidden">↺ 继续上次进度</button>
+              <div class="title-row">
+                <button id="btn-title-chapters" class="px-btn">📖 自由选关</button>
+                <button id="btn-title-codex" class="px-btn">🕸️ 人物关系</button>
+              </div>
+            </div>
+            <div class="title-footer">11位角色 · 6大章节 · 6款互动小游戏 · 原文五视角改编</div>
+          </div>
+        </section>
+
+        <!-- WECHAT SIMULATOR -->
+        <section id="wechat-overlay" class="hidden">
+          <div class="wx-header">
+            <span id="wx-title">鸟倍大核心群 (10)</span>
+            <span class="wx-signal" id="wx-signal">中国移动 5G</span>
+          </div>
+          <div id="wx-messages" class="wx-messages"></div>
+          <div class="wx-footer">
+            <button id="wx-next-btn" class="px-btn primary full">点击发送 / 继续 ▸</button>
+          </div>
+        </section>
+
+        <!-- MINIGAME OVERLAY -->
+        <section id="minigame-overlay" class="hidden">
+          <div id="mg-topbar" class="mg-topbar">
+            <div id="mg-title" class="mg-title">小游戏</div>
+            <div id="mg-stat" class="mg-stat">0 / 100</div>
+          </div>
+          <div id="mg-hint" class="mg-hint">操作提示</div>
+          <div id="mg-controls" class="mg-controls"></div>
+        </section>
+
+        <!-- TOAST -->
+        <div id="toast-box" class="hidden">
+          <div id="toast-icon">📷</div>
+          <div id="toast-content">
+            <div id="toast-title">获得拍立得！</div>
+            <div id="toast-desc">描述</div>
+          </div>
+        </div>
+      </main>
+
+      <!-- RPG DIALOGUE & CHOICE PANEL -->
+      <section id="dialogue-panel" class="hidden">
+        <div class="dlg-top">
+          <div class="portrait-box">
+            <canvas id="portrait-canvas" width="56" height="56"></canvas>
+          </div>
+          <div class="dlg-meta">
+            <div class="dlg-name-row">
+              <span id="dlg-speaker" class="dlg-speaker">王雨乔</span>
+              <span id="dlg-alias" class="dlg-alias">wyq · 主视角</span>
+            </div>
+            <div id="dlg-text" class="dlg-text"></div>
+          </div>
+        </div>
+        <div id="dlg-choices" class="dlg-choices hidden"></div>
+        <div id="dlg-next-hint" class="dlg-next-hint">点击继续 ▼</div>
+      </section>
+
+      <!-- MODAL: CHARACTER CODEX & RELATIONSHIP GRAPH -->
+      <section id="modal-codex" class="modal-screen hidden">
+        <div class="modal-header">
+          <div class="modal-tabs">
+            <button class="tab-btn active" data-tab="graph">🕸️ 人物关系网</button>
+            <button class="tab-btn" data-tab="roster">👥 人物图鉴</button>
+            <button class="tab-btn" data-tab="extra">🌟 场外彩蛋</button>
+          </div>
+          <button class="px-btn sm close-modal" data-close="modal-codex">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="tab-graph" class="tab-pane active">
+            <div class="graph-legend">
+              <span><i class="dot teacher"></i>老师核心</span>
+              <span><i class="dot duo"></i>先遣二人</span>
+              <span><i class="dot core"></i>鸟倍大增援</span>
+              <span><i class="dot guest"></i>临时外援</span>
+            </div>
+            <div id="graph-canvas-wrap">
+              <canvas id="graph-canvas" width="380" height="340"></canvas>
+            </div>
+            <div id="graph-detail" class="graph-detail">
+              <div class="gd-hint">👆 点击任意像素头像，高亮 TA 的全部人际关系与别称！</div>
+            </div>
+          </div>
+          <div id="tab-roster" class="tab-pane"><div id="roster-list" class="roster-list"></div></div>
+          <div id="tab-extra" class="tab-pane"><div id="extra-list" class="extra-list"></div></div>
+        </div>
+      </section>
+
+      <!-- MODAL: POLAROID ALBUM -->
+      <section id="modal-album" class="modal-screen hidden">
+        <div class="modal-header">
+          <div class="modal-title">📷 跨年夜史记 · 拍立得相册</div>
+          <button class="px-btn sm close-modal" data-close="modal-album">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="album-grid" class="album-grid"></div>
+        </div>
+      </section>
+
+      <!-- MODAL: CHAPTER SELECT -->
+      <section id="modal-chapters" class="modal-screen hidden">
+        <div class="modal-header">
+          <div class="modal-title">📖 章节地图 · 跨年夜时间线</div>
+          <button class="px-btn sm close-modal" data-close="modal-chapters">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="chapter-tip">所有章节均可自由跳转体验，点击即可直接进入对应名场面与小游戏！</p>
+          <div id="chapter-list" class="chapter-list"></div>
+          <div class="chapter-actions">
+            <button id="btn-back-title" class="px-btn full">🏠 返回标题画面</button>
+            <button id="btn-reset-save" class="px-btn danger full">🗑️ 清除本地存档</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ENDING SUMMARY SCREEN -->
+      <section id="screen-ending" class="modal-screen hidden">
+        <div class="modal-header">
+          <div class="modal-title">✨ 跨年夜史记 · 终章纪念卡</div>
+          <button class="px-btn sm close-modal" data-close="screen-ending">✕</button>
+        </div>
+        <div class="modal-body ending-body">
+          <div class="ending-card">
+            <div class="ending-badge">2025.01.01 · 02:45 · 万东星空下</div>
+            <h2>不会在12点失效的魔法</h2>
+            <p class="ending-quote">
+              “跨晚发生的一切好像是一场梦，不过梦醒了这些人都还在身边，好幸福。<br/>
+              这里有不会在12点失效的魔法，有不知道目的地的狂奔，在凌晨的鼓楼大街上，羽绒服裹挟着新年的第一缕凉风，杨宸说大步往前，大步往前跨，我们大笑着摇头晃脑着，看时光流转。”
+            </p>
+            <div id="ending-stats" class="ending-stats"></div>
+            <div class="ending-rank" id="ending-rank">称号：王八坟东守护神</div>
+          </div>
+          <div class="ending-actions">
+            <button id="btn-end-codex" class="px-btn accent full">🕸️ 查看完整人物关系图谱</button>
+            <button id="btn-end-album" class="px-btn full">📷 翻阅收集的拍立得相册</button>
+            <button id="btn-end-replay" class="px-btn primary full">▶ 返回标题 / 重温章节</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="js/audio.js?v=6"></script>
+  <script src="js/data.js?v=6"></script>
+  <script src="js/sprites.js?v=6"></script>
+  <script src="js/codex.js?v=6"></script>
+  <script src="js/minigames.js?v=6"></script>
+  <script src="js/engine.js?v=6"></script>
+</body>
+</html>
